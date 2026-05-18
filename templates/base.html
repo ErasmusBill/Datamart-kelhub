@@ -1,0 +1,78 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="KELHUB — The easiest way to buy mobile data in Ghana." />
+  <title>{% block page_title %}KELHUB — Mobile data in Ghana{% endblock %}</title>
+
+  <!-- Tailwind & Icons -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  {% block extra_head %}{% endblock %}
+
+  <style>
+    /* Smooth page transitions */
+    .page-fade-in { animation: fadeIn 0.4s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    /* Toast Notification Animation */
+    .toast-slide-in { animation: slideIn 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28); }
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* Prevent flickering of unstyled content */
+    [x-cloak] { display: none !important; }
+  </style>
+</head>
+
+<body class="flex min-h-screen flex-col bg-linear-to-br from-slate-50 to-slate-100 text-slate-900 antialiased">
+
+  <!-- Skip to content for accessibility -->
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:p-4 focus:bg-blue-600 focus:text-white">
+    Skip to main content
+  </a>
+
+  <!-- Navigation -->
+  <header class="sticky top-0 z-40 w-full bg-white/80 backdrop-blur-md border-b border-slate-200">
+    {% include "partials/navbar.html" %}
+  </header>
+
+  <!-- Flash Messages / Toasts Container -->
+  <div class="fixed top-20 right-4 z-50 space-y-3 max-w-sm w-full">
+    {% include "partials/messages.html" %}
+  </div>
+
+  <!-- Main Content -->
+  <main id="main-content" class="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8 page-fade-in">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-auto border-t border-slate-200 bg-white">
+    {% include "partials/footer.html" %}
+  </footer>
+
+  <!-- Scripts -->
+  <script>
+    // Automatic Dismissal for Alerts
+    document.addEventListener('DOMContentLoaded', () => {
+      const messages = document.querySelectorAll('.animate-slide-in, .toast-slide-in');
+      messages.forEach(msg => {
+        setTimeout(() => {
+          msg.style.transition = 'all 0.5s ease';
+          msg.style.opacity = '0';
+          msg.style.transform = 'translateX(20px)';
+          setTimeout(() => msg.remove(), 500);
+        }, 5000); // 5 seconds is standard for readability
+      });
+    });
+  </script>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

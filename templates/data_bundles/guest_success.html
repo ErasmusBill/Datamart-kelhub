@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block page_title %}Order Complete — KELHUB{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-xl py-12 px-4">
+  <div class="relative overflow-hidden rounded-[2.5rem] border border-emerald-100 bg-white p-8 shadow-2xl shadow-emerald-100/50 sm:p-12">
+
+    <!-- Decorative Success Background -->
+    <div class="absolute -top-24 -right-24 h-64 w-64 rounded-full bg-emerald-50/50"></div>
+
+    <div class="relative z-10 text-center">
+      <!-- Animated Success Icon -->
+      <div class="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-emerald-500 text-white shadow-xl shadow-emerald-500/30">
+        <i class="fa-solid fa-check text-3xl"></i>
+      </div>
+
+      <h1 class="text-3xl font-black tracking-tight text-slate-900">Payment Successful</h1>
+      <p class="mt-3 text-sm font-medium text-slate-500">
+        Transaction Complete. Your data bundle is being dispatched to the recipient's network.
+      </p>
+
+      <!-- Transaction Card/Receipt -->
+      <div class="mt-10 rounded-3xl bg-slate-50 p-6 border border-slate-100">
+        <p class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-6 border-b border-slate-200 pb-4 text-left">
+            Transaction Details
+        </p>
+
+        <dl class="space-y-5 text-sm">
+          <div class="flex justify-between items-center">
+            <dt class="font-bold text-slate-400 uppercase text-[10px] tracking-widest">Recipient Number</dt>
+            <dd class="font-black text-slate-900">{{ purchase.phone_number }}</dd>
+          </div>
+
+          <div class="flex justify-between items-center">
+            <dt class="font-bold text-slate-400 uppercase text-[10px] tracking-widest">Data Package</dt>
+            <dd class="flex items-center gap-2 font-black text-slate-900">
+                <!-- Using network_name and capacity (e.g., 1GB) from the new model -->
+                <span class="rounded bg-slate-900 px-2 py-0.5 text-[10px] text-amber-400">{{ purchase.network_name }}</span>
+                {{ purchase.capacity }}
+            </dd>
+          </div>
+
+          <div class="flex justify-between items-center">
+            <dt class="font-bold text-slate-400 uppercase text-[10px] tracking-widest">Total Paid</dt>
+            <dd class="text-lg font-black text-emerald-600">GH₵{{ purchase.amount }}</dd>
+          </div>
+
+          {% if purchase.guest_email %}
+          <div class="flex justify-between items-center border-t border-slate-200 pt-5">
+            <dt class="font-bold text-slate-400 uppercase text-[10px] tracking-widest">Email Receipt</dt>
+            <dd class="font-bold text-slate-600 truncate max-w-[180px]">{{ purchase.guest_email }}</dd>
+          </div>
+          {% endif %}
+        </dl>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="mt-10 flex flex-col gap-4 sm:flex-row">
+        <a href="{% url 'dashboard' %}" class="flex-1 rounded-2xl bg-slate-900 py-4 text-xs font-black uppercase tracking-widest text-amber-400 shadow-xl transition-all hover:bg-slate-800 hover:scale-[1.02] active:scale-95 text-center">
+          Back to Home
+        </a>
+        {% if not user.is_authenticated %}
+        <a href="{% url 'register' %}" class="flex-1 rounded-2xl bg-white border border-slate-200 py-4 text-xs font-black uppercase tracking-widest text-slate-600 transition-all hover:bg-slate-50 hover:border-slate-300 text-center">
+          Create Account
+        </a>
+        {% endif %}
+      </div>
+
+      <p class="mt-8 text-[11px] font-bold text-slate-400 uppercase tracking-tighter italic">
+        Powered by KELHUB Data Center • Accra, Ghana
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

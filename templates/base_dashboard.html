@@ -1,0 +1,170 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block page_title %}Dashboard — KELHUB{% endblock %}</title>
+
+  <!-- Tailwind & Icons -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  {% block extra_head %}{% endblock %}
+
+  <style>
+    /* Custom Scrollbar for better UI */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Nav Active State Simulation (Logic usually handled via Django template tags) */
+    .nav-active { @apply bg-white/20 shadow-sm border-l-4 border-slate-900; }
+
+    @keyframes slide-in { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .animate-slide-in { animation: slide-in 0.35s ease-out; }
+  </style>
+</head>
+
+<body class="h-full bg-slate-50 text-slate-900 antialiased font-sans">
+
+  <!-- Flash Messages / Toasts -->
+  <div class="fixed top-20 right-4 z-[60] space-y-3 max-w-sm w-full">
+    {% include "partials/messages.html" %}
+  </div>
+
+  <!-- Mobile Overlay -->
+  <div id="sidebarOverlay"
+       class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-sm lg:hidden transition-opacity"
+       onclick="toggleSidebar()"></div>
+
+  <div class="flex h-full overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside id="sidebar"
+           class="fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col bg-amber-400 text-slate-900 shadow-2xl transition-transform duration-300 ease-in-out lg:static lg:translate-x-0">
+
+      <!-- Logo Area -->
+      <div class="flex h-16 items-center justify-between px-6 bg-amber-500/20">
+        <a href="{% url 'dashboard' %}" class="flex items-center gap-2 font-black text-2xl tracking-tighter">
+          <span class="bg-slate-900 text-amber-400 px-2 py-0.5 rounded">K</span> ELHUB
+        </a>
+        <button onclick="toggleSidebar()" class="lg:hidden text-slate-800 p-2">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <!-- User Profile Summary -->
+      <div class="mx-4 my-6 p-4 bg-white/20 rounded-2xl backdrop-blur-md border border-white/30">
+        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-700">Account Owner</p>
+        <p class="truncate font-bold text-slate-900">{{ user.get_full_name|default:user.email }}</p>
+        <div class="mt-2 flex items-center gap-2">
+            <span class="h-2 w-2 rounded-full bg-green-600 animate-pulse"></span>
+            <span class="text-[11px] font-semibold text-slate-700 uppercase">Status: Active</span>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="flex-1 space-y-1 overflow-y-auto px-4 pb-4">
+        <div class="mb-2 px-2 text-[10px] font-bold uppercase tracking-widest text-slate-700">Menu</div>
+
+        <a href="{% url 'dashboard' %}" class="flex items-center gap-3 rounded-xl px-4 py-3 transition-all hover:bg-white/30 font-semibold {% if request.resolver_match.url_name == 'dashboard' %}bg-white/40 shadow-sm border-r-4 border-slate-900{% endif %}">
+            <i class="fa-solid fa-grid-2 w-5"></i> Dashboard
+        </a>
+        <a href="{% url 'wallet' %}" class="flex items-center gap-3 rounded-xl px-4 py-3 transition-all hover:bg-white/30 font-semibold">
+            <i class="fa-solid fa-wallet w-5"></i> Wallet
+        </a>
+        <a href="{% url 'transactions' %}" class="flex items-center gap-3 rounded-xl px-4 py-3 transition-all hover:bg-white/30 font-semibold">
+            <i class="fa-solid fa-receipt w-5"></i> Transactions
+        </a>
+        <a href="{% url 'buy_data' %}" class="flex items-center gap-3 rounded-xl px-4 py-3 transition-all hover:bg-white/30 font-semibold">
+            <i class="fa-solid fa-bolt text-amber-900 w-5"></i> Buy Data
+        </a>
+        <a href="{% url 'purchase_history' %}" class="flex items-center gap-3 rounded-xl px-4 py-3 transition-all hover:bg-white/30 font-semibold">
+            <i class="fa-solid fa-clock-rotate-left w-5"></i> History
+        </a>
+
+        <div class="mt-8 mb-2 px-2 text-[10px] font-bold uppercase tracking-widest text-slate-700">Settings</div>
+        <a href="{% url 'profile' %}" class="flex items-center gap-3 rounded-xl px-4 py-3 transition-all hover:bg-white/30 font-semibold">
+            <i class="fa-solid fa-circle-user w-5"></i> Profile
+        </a>
+        <a href="{% url 'change_password' %}" class="flex items-center gap-3 rounded-xl px-4 py-3 transition-all hover:bg-white/30 font-semibold">
+            <i class="fa-solid fa-shield-halved w-5"></i> Security
+        </a>
+      </nav>
+
+      <!-- Logout in Sidebar -->
+      <div class="p-4 border-t border-black/5">
+        <form action="{% url 'logout' %}" method="post" class="m-0">
+            {% csrf_token %}
+            <button type="submit" class="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-red-700 font-bold hover:bg-red-500/10 transition-colors">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> Log Out
+            </button>
+        </form>
+      </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="flex flex-1 flex-col overflow-hidden">
+
+      <!-- Top Header -->
+      <header class="flex h-16 items-center justify-between border-b border-slate-200 bg-white/80 backdrop-blur-md px-4 sm:px-8">
+        <div class="flex items-center gap-4">
+          <button onclick="toggleSidebar()" class="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden">
+            <i class="fa-solid fa-bars-staggered text-xl"></i>
+          </button>
+          <h2 class="text-sm font-bold text-slate-500 uppercase tracking-widest">{% block header_title %}Overview{% endblock %}</h2>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <div class="hidden sm:block text-right">
+                <p class="text-xs font-bold text-slate-400">Current Time</p>
+                <p class="text-xs font-black text-slate-900" id="clock">00:00:00</p>
+            </div>
+            <div class="h-8 w-8 rounded-full bg-amber-400 flex items-center justify-center font-bold text-slate-900 border-2 border-white shadow-sm">
+                {{ user.email|slice:":1"|upper }}
+            </div>
+        </div>
+      </header>
+
+      <!-- Main Scrollable Content -->
+      <main class="flex-1 overflow-y-auto bg-slate-50 p-4 sm:p-8">
+        <div class="mx-auto max-w-6xl">
+            {% block content %}{% endblock %}
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script>
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+      sidebar.classList.toggle('-translate-x-full');
+      overlay.classList.toggle('hidden');
+    }
+
+    // Auto-dismiss messages
+    setTimeout(() => {
+      document.querySelectorAll('.animate-slide-in').forEach(el => {
+        el.style.transition = 'all 0.5s ease';
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(20px)';
+        setTimeout(() => el.remove(), 500);
+      });
+    }, 5000);
+
+    // Dynamic Clock
+    function updateClock() {
+        const now = new Date();
+        document.getElementById('clock').innerText = now.toLocaleTimeString();
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+  </script>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

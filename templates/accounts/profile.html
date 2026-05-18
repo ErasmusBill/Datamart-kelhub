@@ -1,0 +1,104 @@
+{% extends "base_dashboard.html" %}
+{% load crispy_forms_tags %}
+{% block page_title %}My Profile — KELHUB{% endblock %}
+{% block header_title %}Account Settings{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl">
+  <!-- Identity Header -->
+  <div class="mb-8 flex items-center gap-6 rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <div class="relative">
+      <div class="h-20 w-20 overflow-hidden rounded-3xl bg-slate-100 border-4 border-white shadow-xl shadow-slate-200/50">
+        {% if user.profile.photo %}
+          <img src="{{ user.profile.photo.url }}" class="h-full w-full object-cover" alt="Profile">
+        {% else %}
+          <div class="flex h-full w-full items-center justify-center bg-amber-400 text-slate-900">
+            <i class="fa-solid fa-user text-2xl"></i>
+          </div>
+        {% endif %}
+      </div>
+      <div class="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-xl bg-slate-900 text-white shadow-lg">
+        <i class="fa-solid fa-camera text-[10px]"></i>
+      </div>
+    </div>
+
+    <div>
+        <h1 class="text-xl font-black text-slate-900 tracking-tight">{{ user.get_full_name|default:user.username }}</h1>
+        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">{{ user.email }}</p>
+        <div class="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-widest text-amber-600 border border-amber-100">
+            <i class="fa-solid fa-shield-check text-[8px]"></i>
+            Verified Member
+        </div>
+    </div>
+  </div>
+
+  <!-- Profile Settings Card -->
+  <div class="rounded-[2.5rem] border border-slate-200 bg-white p-8 shadow-2xl shadow-slate-200/60 sm:p-10">
+    <div class="mb-8">
+        <h2 class="text-lg font-black text-slate-900 tracking-tight">Personal Information</h2>
+        <p class="text-sm font-medium text-slate-500 mt-1">Update your account details to keep your digital wallet secure.</p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="space-y-8">
+      {% csrf_token %}
+
+      <div class="profile-form-style space-y-6">
+          <div class="rounded-3xl bg-slate-50 p-6 border border-slate-100 transition-all focus-within:ring-2 focus-within:ring-amber-400/30">
+            {{ form|crispy }}
+          </div>
+      </div>
+
+      <div class="flex flex-col gap-4 sm:flex-row">
+          <button type="submit" class="group relative flex flex-1 items-center justify-center gap-3 overflow-hidden rounded-2xl bg-slate-900 py-5 text-sm font-black uppercase tracking-widest text-white shadow-xl transition-all hover:bg-amber-400 hover:text-slate-900 active:scale-95">
+            <span class="relative z-10">Save Changes</span>
+            <i class="fa-solid fa-floppy-disk text-xs opacity-50"></i>
+          </button>
+
+          <a href="{% url 'change_password' %}" class="flex flex-1 items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white py-5 text-xs font-black uppercase tracking-widest text-slate-500 transition-all hover:bg-slate-50 hover:text-slate-900">
+            <i class="fa-solid fa-key-skeleton text-xs opacity-50"></i>
+            Update Security
+          </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+  .profile-form-style label {
+    font-size: 0.65rem !important;
+    font-weight: 900 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.15em !important;
+    color: #94a3b8 !important;
+    margin-bottom: 0.75rem !important;
+    display: block !important;
+  }
+
+  .profile-form-style input {
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 2px solid #e2e8f0 !important;
+    border-radius: 0 !important;
+    font-size: 1.1rem !important;
+    font-weight: 700 !important;
+    padding: 0.75rem 0 !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+    width: 100% !important;
+    transition: border-color 0.3s ease !important;
+  }
+
+  .profile-form-style input:focus {
+    border-bottom-color: #fbbf24 !important;
+  }
+
+  /* File Input Customization */
+  .profile-form-style input[type="file"] {
+    border-bottom: none !important;
+    font-size: 0.75rem !important;
+    color: #64748b !important;
+    padding: 1rem 0 !important;
+    cursor: pointer !important;
+  }
+</style>
+{% endblock %}

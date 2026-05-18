@@ -1,0 +1,92 @@
+{% extends "base_dashboard.html" %}
+{% block page_title %}Transaction History — KELHUB{% endblock %}
+{% block header_title %}Transactions{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+  <div>
+    <h1 class="text-2xl font-black text-slate-900 tracking-tight">Transaction History</h1>
+    <p class="text-sm font-medium text-slate-500">A detailed record of your wallet activity.</p>
+  </div>
+  <div class="inline-flex items-center gap-3 rounded-2xl bg-amber-50 px-4 py-2 border border-amber-100">
+    <div class="flex h-8 w-8 items-center justify-center rounded-full bg-amber-400 text-slate-900 shadow-sm">
+      <i class="fa-solid fa-wallet text-xs"></i>
+    </div>
+    <div>
+      <p class="text-[10px] font-bold uppercase tracking-widest text-amber-700">Current Balance</p>
+      <p class="text-lg font-black text-slate-900 leading-none">GH₵{{ wallet.balance }}</p>
+    </div>
+  </div>
+</div>
+
+<div class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-200/50">
+  <div class="overflow-x-auto">
+    <table class="min-w-full border-separate border-spacing-0 text-sm">
+      <thead class="bg-slate-50/80 text-left">
+        <tr>
+          <th class="border-b border-slate-100 px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-500">Date & Time</th>
+          <th class="border-b border-slate-100 px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-500">Transaction Type</th>
+          <th class="border-b border-slate-100 px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-500 text-right">Amount</th>
+          <th class="border-b border-slate-100 px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-500 text-right">Running Balance</th>
+          <th class="border-b border-slate-100 px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-500">Details</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-50">
+        {% for t in transactions %}
+        <tr class="group transition-colors hover:bg-slate-50/50">
+          <td class="whitespace-nowrap px-6 py-5">
+            <p class="font-bold text-slate-900">{{ t.created_at|date:"M d, Y" }}</p>
+            <p class="text-[11px] font-medium text-slate-400">{{ t.created_at|date:"H:i" }}</p>
+          </td>
+          <td class="px-6 py-5">
+            <div class="flex items-center gap-2">
+                {% if t.transaction_type == 'DEPOSIT' %}
+                    <span class="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+                        <i class="fa-solid fa-arrow-down text-[10px]"></i>
+                    </span>
+                {% else %}
+                    <span class="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+                        <i class="fa-solid fa-arrow-up text-[10px]"></i>
+                    </span>
+                {% endif %}
+                <span class="font-bold text-slate-700">{{ t.get_transaction_type_display }}</span>
+            </div>
+          </td>
+          <td class="px-6 py-5 text-right font-black">
+            <span class="{% if t.transaction_type == 'DEPOSIT' %}text-emerald-600{% else %}text-slate-900{% endif %}">
+                {% if t.transaction_type == 'DEPOSIT' %}+{% else %}-{% endif %}GH₵{{ t.amount }}
+            </span>
+          </td>
+          <td class="px-6 py-5 text-right font-bold text-slate-500">
+            GH₵{{ t.balance_after }}
+          </td>
+          <td class="px-6 py-5">
+            <p class="max-w-[200px] truncate text-xs font-medium text-slate-500 italic" title="{{ t.description }}">
+                {{ t.description|default:"No description" }}
+            </p>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5" class="px-6 py-24 text-center">
+            <div class="flex flex-col items-center">
+                <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-slate-50 text-slate-200">
+                    <i class="fa-solid fa-receipt text-3xl"></i>
+                </div>
+                <p class="text-sm font-bold text-slate-400">No transactions found.</p>
+                <a href="{% url 'wallet' %}" class="mt-4 text-xs font-black uppercase tracking-widest text-amber-600 hover:text-amber-700">Top up your wallet &rarr;</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="bg-slate-50/50 px-6 py-4">
+    <a href="{% url 'wallet' %}" class="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-400 transition-colors hover:text-slate-900">
+      <i class="fa-solid fa-arrow-left-long"></i> Back to Wallet
+    </a>
+  </div>
+</div>
+{% endblock %}

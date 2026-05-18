@@ -1,0 +1,60 @@
+<footer class="mt-auto border-t border-white/5 bg-slate-950 text-slate-400">
+  <div class="mx-auto grid max-w-7xl gap-12 px-6 py-16 lg:grid-cols-4 sm:grid-cols-2">
+
+    <!-- Brand & Mission -->
+    <div class="lg:col-span-2">
+      <div class="flex items-center gap-2">
+        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-400 text-slate-900 font-black italic shadow-lg shadow-amber-400/10">K</div>
+        <p class="text-xl font-black tracking-tight text-white">KELHUB <span class="text-amber-400">Data</span></p>
+      </div>
+      <p class="mt-6 max-w-sm text-sm leading-relaxed text-slate-500">
+        Empowering digital connectivity across Ghana with reliable and affordable mobile data for all major networks. Secure payments powered by Paystack for peace of mind.
+      </p>
+      <!-- Social/Trust Indicators -->
+      <div class="mt-8 flex gap-4 text-slate-600">
+        <a href="#" class="hover:text-amber-400 transition-colors"><i class="fa-brands fa-whatsapp text-xl"></i></a>
+        <a href="#" class="hover:text-amber-400 transition-colors"><i class="fa-brands fa-facebook text-xl"></i></a>
+        <a href="#" class="hover:text-amber-400 transition-colors"><i class="fa-brands fa-instagram text-xl"></i></a>
+      </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div>
+      <p class="text-xs font-black uppercase tracking-[0.2em] text-white">Service Desk</p>
+      <ul class="mt-6 space-y-4 text-sm font-medium">
+        <li><a href="{% url 'home' %}" class="transition-colors hover:text-amber-400">Home</a></li>
+        {% if user.is_authenticated %}
+          <li><a href="{% url 'buy_data' %}" class="transition-colors hover:text-amber-400">Buy Data Packages</a></li>
+          <li><a href="{% url 'wallet' %}" class="transition-colors hover:text-amber-400">Wallet Management</a></li>
+          <li><a href="{% url 'purchase_history' %}" class="transition-colors hover:text-amber-400">Order Logs</a></li>
+        {% else %}
+          <li><a href="{% url 'guest_buy' %}" class="transition-colors hover:text-amber-400">Guest Checkout</a></li>
+          <li><a href="{% url 'register' %}" class="transition-colors hover:text-amber-400">Create Member Account</a></li>
+        {% endif %}
+      </ul>
+    </div>
+
+    <!-- Support & Location -->
+    <div>
+      <p class="text-xs font-black uppercase tracking-[0.2em] text-white">Help & Support</p>
+      <ul class="mt-6 space-y-4 text-sm font-medium">
+        <li><a href="{% url 'password_reset' %}" class="transition-colors hover:text-amber-400">Account Recovery</a></li>
+        <li class="flex items-start gap-2">
+          <i class="fa-solid fa-location-dot mt-1 text-amber-400"></i>
+          <span class="text-slate-500">Haatso, Accra <br>Greater Accra, Ghana</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Copyright Bar -->
+  <div class="border-t border-white/5 bg-slate-950/50 px-6 py-8">
+    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 text-[10px] font-bold uppercase tracking-widest text-slate-600 sm:flex-row">
+      <p>&copy; {% now "Y" %} KELHUB (KelDatahub). All Rights Reserved.</p>
+      <div class="flex gap-6">
+        <a href="#" class="hover:text-slate-400">Privacy Policy</a>
+        <a href="#" class="hover:text-slate-400">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+</footer>

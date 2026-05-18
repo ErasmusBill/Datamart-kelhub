@@ -1,0 +1,144 @@
+{% extends "base_dashboard.html" %}
+{% load crispy_forms_tags %}
+{% block page_title %}My Wallet — KELHUB{% endblock %}
+{% block header_title %}Wallet & Payments{% endblock %}
+
+{% block content %}
+<div class="grid gap-8 lg:grid-cols-5 items-start">
+
+  <!-- Section 1: Balance Overview -->
+  <div class="relative overflow-hidden rounded-[2rem] bg-slate-900 p-8 text-white shadow-2xl lg:col-span-2 min-h-[300px] flex flex-col justify-between">
+    <div class="relative z-10">
+      <div class="flex items-center justify-between">
+        <span class="rounded-full bg-amber-400/20 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-amber-400 border border-amber-400/30">
+          Account Balance
+        </span>
+        <i class="fa-solid fa-shield-halved text-amber-400/50"></i>
+      </div>
+
+      <div class="mt-10">
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">Available Funds</p>
+        <h3 class="mt-2 text-5xl font-black tracking-tighter text-white">
+          <span class="text-2xl font-medium text-amber-400 mr-1">GH₵</span>{{ wallet.balance }}
+        </h3>
+      </div>
+    </div>
+
+    <!-- Paystack Trusted Badge inside the Card -->
+    <div class="relative z-10 mt-auto pt-6">
+      <div class="flex items-center gap-3 rounded-2xl bg-white/5 p-4 backdrop-blur-md border border-white/10">
+        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-white text-slate-900">
+            <img src="https://www.paystack.com/assets/img/v3/logo/paystack-mark-blue.svg" class="h-5 w-5" alt="P">
+        </div>
+        <div>
+          <p class="text-xs font-bold text-white">Secured by Paystack</p>
+          <p class="text-[10px] text-slate-400 font-medium italic">Instant processing via MoMo or Card.</p>
+        </div>
+      </div>
+    </div>
+    <div class="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-amber-500/10 blur-[80px]"></div>
+  </div>
+
+  <!-- Section 2: Deposit Form -->
+  <div class="rounded-[2rem] border border-slate-200 bg-white p-8 shadow-sm lg:col-span-3">
+    <div class="mb-8">
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight">Add Funds</h2>
+        <p class="text-sm font-medium text-slate-500 mt-1">Complete your deposit securely through our payment gateway.</p>
+    </div>
+
+    <!-- Ensure your action URL is correctly pointing to your deposit view -->
+    <form action="{% url 'deposit' %}" method="post" class="space-y-8">
+      {% csrf_token %}
+
+      <div class="rounded-3xl bg-slate-50 p-6 border border-slate-100">
+        <div class="wallet-form-container">
+            <!-- This renders the amount and payment choices -->
+            {{ form|crispy }}
+        </div>
+      </div>
+
+      <!-- Payment Support Visuals -->
+      <div class="flex flex-col gap-4 px-2">
+        <div class="flex items-center justify-between">
+            <p class="text-[10px] font-black uppercase tracking-widest text-slate-400">Supported Networks</p>
+            <span class="text-[9px] font-bold text-slate-400 italic">No extra fees</span>
+        </div>
+        <div class="flex flex-wrap gap-4 items-center">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/9/93/MTN_Logo.svg" class="h-6 filter grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all" alt="MTN">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Vodafone_2017_logo.svg/1024px-Vodafone_2017_logo.svg.png" class="h-6 filter grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all" alt="Telecel">
+            <div class="h-4 w-[1px] bg-slate-200 mx-2"></div>
+            <img src="https://www.paystack.com/assets/img/v3/logo/paystack-logo-vector.svg" class="h-4 filter grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all" alt="Paystack">
+        </div>
+      </div>
+
+      <button type="submit" class="group relative flex w-full items-center justify-center gap-3 overflow-hidden rounded-2xl bg-amber-400 py-5 text-sm font-black uppercase tracking-widest text-slate-900 shadow-xl shadow-amber-200/50 transition-all hover:bg-amber-300 active:scale-95">
+        <i class="fa-solid fa-credit-card text-xs opacity-40"></i>
+        Pay Now with Paystack
+      </button>
+    </form>
+  </div>
+</div>
+
+<style>
+  /* Fix 1: Specific Amount Input Styling */
+  .wallet-form-container input[type="number"] {
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 3px solid #e2e8f0 !important;
+    border-radius: 0 !important;
+    font-size: 2.5rem !important;
+    font-weight: 900 !important;
+    letter-spacing: -0.05em !important;
+    padding: 0.5rem 0 !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+    width: 100% !important;
+  }
+
+  .wallet-form-container input[type="number"]:focus {
+    border-bottom-color: #fbbf24 !important;
+  }
+
+  /* Fix 2: Payment Choices (Radios/Checkboxes) */
+  .wallet-form-container input[type="radio"],
+  .wallet-form-container input[type="checkbox"] {
+    appearance: auto !important; /* Forces the browser to show the default control */
+    width: 1.25rem !important;
+    height: 1.25rem !important;
+    accent-color: #fbbf24 !important;
+    cursor: pointer !important;
+    margin-right: 0.5rem !important;
+  }
+
+  /* Fix 3: Ensure labels for payment choices are bold and visible */
+  .wallet-form-container .form-check-label,
+  .wallet-form-container label[for*="id_payment_method"] {
+    font-size: 0.9rem !important;
+    font-weight: 700 !important;
+    color: #1e293b !important;
+    margin-bottom: 0.5rem !important;
+    cursor: pointer !important;
+    display: inline-block !important; /* Ensures it doesn't get hidden */
+  }
+
+  /* Fix 4: Hide only the main 'Amount' label to keep the design clean */
+  .wallet-form-container div:first-of-type > label {
+    display: block !important;
+    font-size: 0.65rem !important;
+    font-weight: 900 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.1em !important;
+    color: #94a3b8 !important;
+    margin-bottom: -0.5rem !important;
+  }
+
+  /* Fix 5: Ensure Paystack specific fields or wording show up */
+  .wallet-form-container .help-block,
+  .wallet-form-container .text-muted {
+    font-size: 0.75rem !important;
+    font-weight: 600 !important;
+    color: #64748b !important;
+    margin-top: 0.5rem !important;
+  }
+</style>
+{% endblock %}

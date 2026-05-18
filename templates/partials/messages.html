@@ -1,0 +1,72 @@
+{% if messages %}
+<div id="toast-container" class="fixed top-24 right-4 z-[100] flex max-w-sm flex-col gap-3" role="status" aria-live="polite">
+  {% for message in messages %}
+  <div class="message-toast relative flex min-w-[320px] transform items-center justify-between gap-4 overflow-hidden rounded-2xl border-l-4 bg-slate-900/95 p-4 text-sm font-bold text-white shadow-2xl backdrop-blur-md transition-all duration-500 hover:scale-[1.02]
+    {% if message.tags == 'error' %} border-red-500
+    {% elif message.tags == 'success' %} border-emerald-500
+    {% elif message.tags == 'warning' %} border-amber-500
+    {% else %} border-sky-500 {% endif %}">
+
+    <div class="flex items-center gap-3">
+        <!-- Dynamic Icon based on message type -->
+        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full
+            {% if message.tags == 'error' %} bg-red-500/20 text-red-400
+            {% elif message.tags == 'success' %} bg-emerald-500/20 text-emerald-400
+            {% elif message.tags == 'warning' %} bg-amber-500/20 text-amber-400
+            {% else %} bg-sky-500/20 text-sky-400 {% endif %}">
+            {% if message.tags == 'error' %}<i class="fa-solid fa-circle-xmark"></i>
+            {% elif message.tags == 'success' %}<i class="fa-solid fa-circle-check"></i>
+            {% elif message.tags == 'warning' %}<i class="fa-solid fa-triangle-exclamation"></i>
+            {% else %}<i class="fa-solid fa-circle-info"></i>{% endif %}
+        </div>
+
+        <span class="tracking-tight">{{ message }}</span>
+    </div>
+
+    <button type="button" onclick="dismissToast(this.parentElement)" class="shrink-0 rounded-lg p-2 text-white/40 transition-colors hover:bg-white/10 hover:text-white" aria-label="Dismiss">
+        <i class="fa-solid fa-xmark text-xs"></i>
+    </button>
+
+    <!-- Progress bar animation (optional visual flair) -->
+    <div class="absolute bottom-0 left-0 h-[2px] bg-white/10 w-full">
+        <div class="h-full bg-current opacity-30 toast-progress"></div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<style>
+  @keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  @keyframes progress {
+    from { width: 100%; }
+    to { width: 0%; }
+  }
+
+  .message-toast {
+    animation: slideIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  }
+
+  .toast-progress {
+    animation: progress 5s linear forwards;
+  }
+</style>
+
+<script>
+  // Auto-dismiss after 5 seconds
+  function dismissToast(el) {
+    el.style.transform = "translateX(120%)";
+    el.style.opacity = "0";
+    setTimeout(() => { el.remove(); }, 500);
+  }
+
+  document.querySelectorAll('.message-toast').forEach(toast => {
+    setTimeout(() => {
+      if(toast) dismissToast(toast);
+    }, 5000);
+  });
+</script>
+{% endif %}

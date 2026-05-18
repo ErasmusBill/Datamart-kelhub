@@ -1,0 +1,165 @@
+{% extends "base_dashboard.html" %}
+{% load crispy_forms_tags %}
+{% block page_title %}Purchase Data — KELHUB{% endblock %}
+{% block header_title %}Buy Data Bundles{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl">
+  <!-- Status Header with Wallet Balance -->
+  <div class="mb-8 flex items-center justify-between gap-4 rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="flex items-center gap-4">
+        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-400 text-slate-900 shadow-lg shadow-amber-400/20">
+            <i class="fa-solid fa-bolt-lightning text-xl"></i>
+        </div>
+        <div>
+            <h1 class="text-xl font-black text-slate-900 tracking-tight">Buy Data</h1>
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-widest">Instant Delivery</p>
+        </div>
+    </div>
+
+    <div class="text-right">
+        <p class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Wallet Balance</p>
+        <p class="text-xl font-black text-slate-900">GH₵{{ wallet.balance }}</p>
+        <a href="{% url 'wallet' %}" class="text-[10px] font-bold text-amber-600 hover:text-amber-700 uppercase tracking-tighter">
+            <i class="fa-solid fa-circle-plus mr-1"></i> Top up wallet
+        </a>
+    </div>
+  </div>
+
+  <!-- Dynamic Network Selection Visuals -->
+  <div class="mb-8 flex justify-center flex-wrap gap-6 px-4">
+    {% for network in networks %}
+    <div class="flex flex-col items-center gap-2 group cursor-pointer" onclick="selectNetwork('{{ network.id }}')">
+        <div id="logo-box-{{ network.id }}" class="h-14 w-14 rounded-2xl bg-white p-2 shadow-md border border-slate-100 group-hover:border-amber-400 transition-all flex items-center justify-center overflow-hidden">
+            {% if network.logo %}
+                <img src="{{ network.logo.url }}" class="h-full w-full object-contain" alt="{{ network.name }}">
+            {% else %}
+                <div class="flex h-full w-full items-center justify-center bg-slate-100 rounded text-slate-400 font-black text-[10px]">
+                    {{ network.name|slice:":2" }}
+                </div>
+            {% endif %}
+        </div>
+        <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest group-hover:text-slate-600">{{ network.name }}</span>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Main Form Card -->
+  <div class="rounded-[2rem] border border-slate-200 bg-white p-8 shadow-xl shadow-slate-200/50">
+    <form method="post" id="buyDataForm" class="space-y-8">
+      {% csrf_token %}
+
+      <div class="buy-data-form space-y-6">
+          <div class="rounded-3xl bg-slate-50 p-6 border border-slate-100">
+            {{ form|crispy }}
+          </div>
+      </div>
+
+      <!-- Transaction Warning -->
+      <div class="bg-amber-50 rounded-2xl p-4 border border-amber-100 flex gap-3">
+        <i class="fa-solid fa-circle-info text-amber-500 mt-0.5"></i>
+        <p class="text-[11px] font-medium text-amber-800 leading-relaxed">
+            Data transfers are processed instantly and cannot be reversed. Please ensure the recipient's number is correct.
+        </p>
+      </div>
+
+      <button type="submit" class="group relative flex w-full items-center justify-center gap-3 overflow-hidden rounded-2xl bg-slate-900 py-5 text-sm font-black uppercase tracking-widest text-white shadow-xl transition-all hover:bg-amber-400 hover:text-slate-900 active:scale-95">
+        <i class="fa-solid fa-paper-plane text-xs opacity-50 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"></i>
+        Purchase & Send Data
+      </button>
+    </form>
+  </div>
+</div>
+
+<style>
+  .buy-data-form label {
+    font-size: 0.65rem !important;
+    font-weight: 900 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.15em !important;
+    color: #94a3b8 !important;
+    margin-bottom: 0.75rem !important;
+    display: block !important;
+  }
+
+  .buy-data-form select,
+  .buy-data-form input {
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 2px solid #e2e8f0 !important;
+    border-radius: 0 !important;
+    font-size: 1.1rem !important;
+    font-weight: 700 !important;
+    padding: 0.75rem 0 !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+    width: 100% !important;
+    transition: border-color 0.3s ease !important;
+  }
+
+  .buy-data-form select:focus,
+  .buy-data-form input:focus {
+    border-bottom-color: #fbbf24 !important;
+    outline: none !important;
+  }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function selectNetwork(networkId) {
+    const networkSelect = document.getElementById('id_network');
+    if (networkSelect) {
+        networkSelect.value = networkId;
+        networkSelect.dispatchEvent(new Event('change'));
+
+        // Visual feedback
+        document.querySelectorAll('[id^="logo-box-"]').forEach(box => {
+            box.classList.remove('border-amber-400', 'bg-amber-50');
+        });
+        const selectedBox = document.getElementById('logo-box-' + networkId);
+        if (selectedBox) {
+            selectedBox.classList.add('border-amber-400', 'bg-amber-50');
+        }
+    }
+}
+
+(function () {
+  const networkSelect = document.getElementById('id_network');
+  const packageSelect = document.getElementById('id_package');
+  if (!networkSelect || !packageSelect) return;
+
+  const packagesUrlTmpl = "{% url 'packages_by_network' network_id=999999999 %}";
+
+  function loadPackages(networkId) {
+    packageSelect.innerHTML = '<option value="">Searching for bundles…</option>';
+    packageSelect.disabled = true;
+    const url = packagesUrlTmpl.replace('999999999', String(networkId));
+
+    fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+      .then(r => r.json())
+      .then(data => {
+        packageSelect.innerHTML = '<option value="">-- Choose a Data Plan --</option>';
+        (data.packages || []).forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p.id;
+          // Updated to use pkg.capacity (e.g., 1GB) instead of raw volume
+          opt.textContent = `${p.capacity} • GH₵${p.price} (${p.name})`;
+          packageSelect.appendChild(opt);
+        });
+        packageSelect.disabled = false;
+      })
+      .catch(() => {
+        packageSelect.innerHTML = '<option value="">Error loading packages</option>';
+        packageSelect.disabled = false;
+      });
+  }
+
+  networkSelect.addEventListener('change', () => {
+    if (networkSelect.value) loadPackages(networkSelect.value);
+  });
+
+  if (networkSelect.value) loadPackages(networkSelect.value);
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,157 @@
+{% extends "base_dashboard.html" %}
+{% block page_title %}Overview — KELHUB{% endblock %}
+{% block header_title %}User Dashboard{% endblock %}
+
+{% block content %}
+<!-- Top Row: Balance & Quick Actions -->
+<div class="grid gap-6 lg:grid-cols-3">
+  <!-- Wallet Card -->
+  <div class="relative overflow-hidden rounded-3xl bg-slate-900 p-8 text-white shadow-2xl lg:col-span-1">
+    <div class="relative z-10">
+      <div class="flex items-center justify-between opacity-80">
+        <p class="text-xs font-bold uppercase tracking-widest">Available Balance</p>
+        <i class="fa-solid fa-wallet"></i>
+      </div>
+      <p class="mt-2 text-4xl font-black tracking-tighter text-amber-400">GH₵{{ wallet.balance }}</p>
+      <div class="mt-8">
+        <a href="{% url 'wallet' %}" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-bold text-slate-900 transition-transform hover:scale-[1.02] active:scale-95">
+          <i class="fa-solid fa-circle-plus text-amber-500"></i> Add Money
+        </a>
+      </div>
+    </div>
+    <div class="absolute -bottom-10 -right-10 h-40 w-40 rounded-full bg-amber-500/10 blur-3xl"></div>
+  </div>
+
+  <!-- Welcome & Quick Network Selector -->
+  <div class="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm lg:col-span-2">
+    <div class="flex items-center justify-between">
+      <h1 class="text-2xl font-black text-slate-900">Ready for more data?</h1>
+      <i class="fa-solid fa-bolt-lightning text-amber-400"></i>
+    </div>
+    <p class="mt-2 text-slate-500">Select a network to quickly top up your mobile line.</p>
+
+    <div class="mt-6 flex flex-wrap gap-4">
+      {% for n in networks %}
+      <a href="{% url 'buy_data' %}?network={{ n.id }}" class="group flex flex-col items-center gap-2 transition-all">
+        <div class="flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-slate-100 bg-white p-2 shadow-sm transition-all group-hover:border-amber-400 group-hover:shadow-md">
+          {% if n.logo %}
+            <img src="{{ n.logo.url }}" alt="{{ n.name }}" class="h-full w-full object-contain">
+          {% else %}
+            <span class="text-xl font-black text-slate-300">{{ n.name|slice:":1" }}</span>
+          {% endif %}
+        </div>
+        <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400 group-hover:text-slate-900">{{ n.name }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Row: Activity Tracking -->
+<div class="mt-8 grid gap-8 lg:grid-cols-2">
+
+  <!-- Delivery Tracker: Pending -> Processing -> Completed -->
+  <div class="rounded-3xl border border-slate-200 bg-white shadow-sm overflow-hidden flex flex-col">
+    <div class="border-b border-slate-50 bg-slate-50/50 px-6 py-4 flex justify-between items-center">
+      <h2 class="text-xs font-black uppercase tracking-widest text-slate-500">Delivery Status</h2>
+      <a href="{% url 'purchase_history' %}" class="text-[10px] font-bold text-amber-600 hover:underline">Full History</a>
+    </div>
+    <div class="p-6 flex-1">
+      <ul class="space-y-10">
+        {% for p in recent_purchases %}
+        <!-- We hide failed orders from this specific dashboard view to focus on the active flow -->
+        {% if p.status != 'FAILED' %}
+        <li class="flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="h-8 w-8 flex-shrink-0 overflow-hidden rounded-lg bg-slate-50 p-1">
+                {% if p.package.network.logo %}
+                  <img src="{{ p.package.network.logo.url }}" alt="" class="h-full w-full object-contain">
+                {% else %}
+                  <div class="flex h-full w-full items-center justify-center text-[10px] font-bold bg-slate-200 text-slate-500">{{ p.network|slice:":2" }}</div>
+                {% endif %}
+              </div>
+              <div>
+                <p class="text-sm font-bold text-slate-900">{{ p.volume }} • {{ p.phone_number }}</p>
+              </div>
+            </div>
+
+            {% if p.status == 'PROCESSING' or p.status == 'PENDING' %}
+            <a href="{% url 'check_status' p.id %}" class="group flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-[9px] font-black uppercase tracking-widest text-slate-500 hover:bg-amber-400 transition-all">
+                <i class="fa-solid fa-rotate-right {% if p.status == 'PROCESSING' %}fa-spin text-amber-600{% endif %}"></i>
+                Sync
+            </a>
+            {% endif %}
+          </div>
+
+          <!-- Linear Progress Tracker -->
+          <div class="relative flex items-center justify-between px-2">
+            <div class="absolute left-0 top-1/2 h-0.5 w-full -translate-y-1/2 bg-slate-100"></div>
+
+            <!-- Pending -->
+            <div class="relative flex flex-col items-center gap-1.5">
+              <div class="z-10 h-3 w-3 rounded-full
+                {% if p.status == 'PENDING' or p.status == 'PROCESSING' or p.status == 'SUCCESS' %}bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.6)]{% else %}bg-slate-200{% endif %}"></div>
+              <span class="text-[8px] font-black uppercase tracking-tighter text-slate-500">Pending</span>
+            </div>
+
+            <!-- Processing -->
+            <div class="relative flex flex-col items-center gap-1.5">
+              <div class="z-10 h-3 w-3 rounded-full
+                {% if p.status == 'PROCESSING' or p.status == 'SUCCESS' %}bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.6)]{% else %}bg-slate-200{% endif %}"></div>
+              <span class="text-[8px] font-black uppercase tracking-tighter text-slate-500">Processing</span>
+            </div>
+
+            <!-- Completed -->
+            <div class="relative flex flex-col items-center gap-1.5">
+              <div class="z-10 h-3 w-3 rounded-full
+                {% if p.status == 'SUCCESS' %}bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]{% else %}bg-slate-200{% endif %}"></div>
+              <span class="text-[8px] font-black uppercase tracking-tighter
+                {% if p.status == 'SUCCESS' %}text-emerald-500{% else %}text-slate-400{% endif %}">Completed</span>
+            </div>
+          </div>
+        </li>
+        {% endif %}
+        {% empty %}
+        <li class="py-10 text-center text-slate-400 text-sm">No active bundles.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <!-- Wallet/Transaction Activity -->
+  <div class="rounded-3xl border border-slate-200 bg-white shadow-sm overflow-hidden flex flex-col">
+    <div class="border-b border-slate-50 bg-slate-50/50 px-6 py-4 flex justify-between items-center">
+      <h2 class="text-xs font-black uppercase tracking-widest text-slate-500">Wallet Activity</h2>
+      <a href="{% url 'transactions' %}" class="text-[10px] font-bold text-amber-600 hover:underline">Full Log</a>
+    </div>
+    <div class="p-6 flex-1">
+      <ul class="space-y-6">
+        {% for t in recent_transactions %}
+        <li class="flex items-center justify-between">
+          <div class="flex items-center gap-4">
+            <div class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 text-slate-400">
+                {% if t.transaction_type == 'DEPOSIT' %}
+                    <i class="fa-solid fa-arrow-down text-emerald-500"></i>
+                {% else %}
+                    <i class="fa-solid fa-arrow-up text-slate-400"></i>
+                {% endif %}
+            </div>
+            <div>
+              <p class="text-sm font-bold text-slate-900">{{ t.get_transaction_type_display }}</p>
+              <p class="text-[10px] font-bold text-slate-400 uppercase tracking-tight">{{ t.created_at|date:"d M" }}</p>
+            </div>
+          </div>
+          <p class="text-sm font-black {% if t.transaction_type == 'DEPOSIT' %}text-emerald-600{% else %}text-slate-900{% endif %}">
+            {% if t.transaction_type == 'DEPOSIT' %}+{% else %}-{% endif %}GH₵{{ t.amount }}
+          </p>
+        </li>
+        {% empty %}
+        <li class="py-10 text-center text-slate-400 text-sm">No wallet activity found.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

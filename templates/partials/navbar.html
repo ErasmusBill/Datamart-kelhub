@@ -1,0 +1,71 @@
+{% load static %}
+<header class="sticky top-0 z-50 border-b border-white/10 bg-slate-900/90 backdrop-blur-md text-white">
+  <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+
+    <!-- Brand/Logo Section -->
+    <a href="{% url 'home' %}" class="group flex items-center gap-3 transition-all">
+      <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-400 text-slate-900 shadow-lg shadow-amber-400/20 group-hover:scale-110 transition-transform">
+        <span class="text-xl font-black italic">K</span>
+      </div>
+      <div class="hidden flex-col leading-none sm:flex">
+        <span class="text-lg font-black tracking-tighter text-white">KELHUB</span>
+        <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-400/80">Data Center</span>
+      </div>
+    </a>
+
+    <!-- Navigation Section -->
+    <nav class="flex items-center gap-1 sm:gap-2" aria-label="Main Navigation">
+
+      <!-- Public Links -->
+      <a href="{% url 'home' %}" class="hidden rounded-xl px-4 py-2 text-sm font-bold text-slate-300 transition-colors hover:bg-white/5 hover:text-white md:block">
+        Home
+      </a>
+
+      {% if user.is_authenticated %}
+        <!-- Authenticated Links: Hidden on tiny screens, icons shown on mobile -->
+        <div class="flex items-center gap-1 sm:gap-2">
+            <a href="{% url 'dashboard' %}" class="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold text-slate-300 transition-all hover:bg-white/5 hover:text-amber-400">
+                <i class="fa-solid fa-chart-pie opacity-50 sm:text-xs"></i>
+                <span class="hidden lg:inline">Dashboard</span>
+            </a>
+
+            <a href="{% url 'buy_data' %}" class="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold text-slate-300 transition-all hover:bg-white/5 hover:text-amber-400">
+                <i class="fa-solid fa-bolt opacity-50 sm:text-xs"></i>
+                <span class="hidden lg:inline">Buy Data</span>
+            </a>
+
+            <a href="{% url 'wallet' %}" class="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold text-slate-300 transition-all hover:bg-white/5 hover:text-amber-400">
+                <i class="fa-solid fa-wallet opacity-50 sm:text-xs"></i>
+                <span class="hidden lg:inline">Wallet</span>
+            </a>
+
+            <!-- Profile & Logout Group -->
+            <div class="ml-2 flex items-center border-l border-white/10 pl-2 sm:ml-4 sm:gap-3 sm:pl-4">
+                <a href="{% url 'profile' %}" class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white transition-colors">
+                    <i class="fa-solid fa-user text-sm"></i>
+                </a>
+
+                <form action="{% url 'logout' %}" method="post" class="inline">
+                    {% csrf_token %}
+                    <button type="submit" class="rounded-xl bg-red-500/10 px-4 py-2 text-xs font-black uppercase tracking-widest text-red-400 transition-all hover:bg-red-500 hover:text-white">
+                        <span class="hidden sm:inline">Log out</span>
+                        <i class="fa-solid fa-power-off sm:hidden"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+      {% else %}
+        <!-- Guest Links -->
+        <div class="flex items-center gap-2">
+            <a href="{% url 'login' %}" class="rounded-xl px-4 py-2 text-sm font-bold text-slate-300 transition-colors hover:text-white">
+                Log in
+            </a>
+            <a href="{% url 'register' %}" class="rounded-xl bg-amber-400 px-5 py-2.5 text-sm font-black uppercase tracking-widest text-slate-900 shadow-lg shadow-amber-400/20 transition-all hover:bg-amber-300 active:scale-95">
+                Join Now
+            </a>
+        </div>
+      {% endif %}
+    </nav>
+  </div>
+</header>

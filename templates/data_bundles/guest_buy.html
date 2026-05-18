@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+{% block page_title %}Guest Data Purchase — KELHUB{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-xl py-10 px-4">
+  <!-- Brand Header for Guests -->
+  <div class="mb-8 text-center">
+    <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-400 text-slate-900 shadow-xl shadow-amber-400/20">
+      <i class="fa-solid fa-cart-shopping text-xl"></i>
+    </div>
+    <h1 class="text-3xl font-black tracking-tight text-slate-900">Guest Checkout</h1>
+    <p class="mt-2 text-sm font-medium text-slate-500 italic">No account? No problem. Pay securely via Paystack.</p>
+  </div>
+
+  <!-- Dynamic Network Selection Visuals -->
+  <div class="mb-10 flex flex-wrap justify-center gap-6 px-4">
+    {% for network in networks %}
+      <div class="flex flex-col items-center gap-3 group cursor-pointer" onclick="selectNetwork('{{ network.id }}')">
+          <div id="logo-box-{{ network.id }}" class="h-16 w-16 rounded-2xl bg-white p-2 shadow-md border-2 border-transparent group-hover:border-amber-400 transition-all flex items-center justify-center overflow-hidden">
+              {% if network.logo %}
+                  <img src="{{ network.logo.url }}" class="h-full w-full object-contain" alt="{{ network.name }}">
+              {% else %}
+                  <div class="flex h-full w-full items-center justify-center bg-slate-100 rounded text-slate-400 font-black text-xs">
+                      {{ network.name|slice:":2" }}
+                  </div>
+              {% endif %}
+          </div>
+          <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest group-hover:text-amber-600 transition-colors">
+              {{ network.name }}
+          </span>
+      </div>
+    {% empty %}
+      <p class="text-xs text-slate-400 italic">No networks currently available.</p>
+    {% endfor %}
+  </div>
+
+  <!-- Main Form Card -->
+  <div class="rounded-[2.5rem] border border-slate-200 bg-white p-8 shadow-2xl shadow-slate-200/60 sm:p-10">
+    <form method="post" id="guestBuyForm" class="space-y-8">
+      {% csrf_token %}
+
+      <div class="guest-form-container space-y-6">
+          <div class="rounded-3xl bg-slate-50 p-6 border border-slate-100 focus-within:ring-2 focus-within:ring-amber-400/30 transition-all">
+            {{ form|crispy }}
+          </div>
+      </div>
+
+      <!-- Trust & Support Info -->
+      <div class="flex flex-col gap-4">
+        <div class="flex items-center justify-between px-2">
+            <p class="text-[10px] font-black uppercase tracking-widest text-slate-400">Payment Gateway</p>
+            <img src="https://www.paystack.com/assets/img/v3/logo/paystack-logo-vector.svg" class="h-3 opacity-50" alt="Paystack">
+        </div>
+
+        <div class="bg-amber-50 rounded-2xl p-4 border border-amber-100 flex gap-3">
+          <i class="fa-solid fa-shield-check text-amber-500 mt-0.5"></i>
+          <p class="text-[11px] font-medium text-amber-800 leading-relaxed">
+            Your payment is encrypted. Data bundles are dispatched immediately upon payment confirmation from Paystack.
+          </p>
+        </div>
+      </div>
+
+      <button type="submit" class="group relative flex w-full items-center justify-center gap-3 overflow-hidden rounded-2xl bg-slate-900 py-5 text-sm font-black uppercase tracking-widest text-white shadow-xl transition-all hover:bg-amber-400 hover:text-slate-900 active:scale-95">
+        <i class="fa-solid fa-lock text-xs opacity-50"></i>
+        Continue to Secure Payment
+      </button>
+    </form>
+
+    <div class="mt-10 border-t border-slate-100 pt-8 text-center">
+      <p class="text-sm font-medium text-slate-500">
+        Already a KELHUB member?
+        <a href="{% url 'login' %}" class="ml-1 font-black text-amber-600 transition-colors hover:text-amber-700">
+          Sign In
+        </a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .guest-form-container label {
+    font-size: 0.65rem !important;
+    font-weight: 900 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.15em !important;
+    color: #94a3b8 !important;
+    margin-bottom: 0.75rem !important;
+    display: block !important;
+  }
+
+  .guest-form-container select,
+  .guest-form-container input {
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 2px solid #e2e8f0 !important;
+    border-radius: 0 !important;
+    font-size: 1.1rem !important;
+    font-weight: 700 !important;
+    padding: 0.75rem 0 !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+    width: 100% !important;
+    transition: border-color 0.3s ease !important;
+  }
+
+  .guest-form-container select:focus,
+  .guest-form-container input:focus {
+    border-bottom-color: #fbbf24 !important;
+    outline: none !important;
+  }
+
+  .guest-form-container .invalid-feedback {
+    font-weight: 800;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    margin-top: 1rem;
+    color: #ef4444;
+  }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function selectNetwork(networkId) {
+    const networkSelect = document.getElementById('id_network');
+    if (networkSelect) {
+        networkSelect.value = networkId;
+        networkSelect.dispatchEvent(new Event('change'));
+
+        // Visual feedback for selection
+        document.querySelectorAll('[id^="logo-box-"]').forEach(box => {
+            box.classList.remove('border-amber-400', 'bg-amber-50');
+        });
+        const selectedBox = document.getElementById('logo-box-' + networkId);
+        if (selectedBox) {
+            selectedBox.classList.add('border-amber-400', 'bg-amber-50');
+        }
+    }
+}
+
+(function () {
+  const networkSelect = document.getElementById('id_network');
+  const packageSelect = document.getElementById('id_package');
+  if (!networkSelect || !packageSelect) return;
+
+  const packagesUrlTmpl = "{% url 'packages_by_network' network_id=999999999 %}";
+
+  function loadPackages(networkId) {
+    packageSelect.innerHTML = '<option value="">Checking availability…</option>';
+    packageSelect.disabled = true;
+    const url = packagesUrlTmpl.replace('999999999', String(networkId));
+
+    fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+      .then(r => r.json())
+      .then(data => {
+        packageSelect.innerHTML = '<option value="">-- Choose Data Plan --</option>';
+        (data.packages || []).forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p.id;
+          // Updated to use pkg.capacity (e.g., 1GB)
+          opt.textContent = `${p.capacity} • GH₵${p.price} (${p.name})`;
+          packageSelect.appendChild(opt);
+        });
+        packageSelect.disabled = false;
+      })
+      .catch(() => {
+        packageSelect.innerHTML = '<option value="">Error fetching bundles</option>';
+        packageSelect.disabled = false;
+      });
+  }
+
+  networkSelect.addEventListener('change', () => {
+    if (networkSelect.value) loadPackages(networkSelect.value);
+  });
+
+  if (networkSelect.value) loadPackages(networkSelect.value);
+})();
+</script>
+{% endblock %}

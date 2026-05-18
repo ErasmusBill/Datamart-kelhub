@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block page_title %}KELHUB — Buy Mobile Data in Ghana{% endblock %}
+
+{% block content %}
+<!-- Hero & Network Selector Section -->
+<section class="grid gap-12 lg:grid-cols-2 lg:items-start py-10 lg:py-20">
+
+  <!-- Left Column: Branding & Selection -->
+  <div class="space-y-10">
+    <div>
+      <span class="inline-flex items-center rounded-full bg-amber-100 px-4 py-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-amber-700 shadow-sm">
+        <i class="fa-solid fa-bolt-lightning mr-2"></i> Instant Fulfillment
+      </span>
+      <h1 class="mt-8 text-5xl font-black tracking-tight text-slate-900 sm:text-6xl lg:text-7xl">
+        Data that <br>
+        <span class="text-amber-500">moves with you.</span>
+      </h1>
+      <p class="mt-8 max-w-lg text-lg font-medium leading-relaxed text-slate-500">
+        Stop overpaying for data. Access wholesale bundles for <strong>MTN</strong>, <strong>Telecel</strong>, and <strong>AT</strong> instantly. Secure, fast, and always online.
+      </p>
+    </div>
+
+    <!-- Interactive Network Switcher -->
+    <div class="relative">
+      <h3 class="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 mb-6 flex items-center">
+          <span class="mr-4 h-px w-8 bg-slate-200"></span> 01. Select Your Provider
+      </h3>
+      <div class="flex flex-wrap gap-5">
+        {% for n in networks %}
+        <button
+          id="btn-{{ n.id }}"
+          onclick="fetchPackages('{{ n.id }}', '{{ n.name }}')"
+          class="network-btn group relative flex flex-col items-center justify-center p-5 w-32 h-32 rounded-[2.5rem] border-2 border-slate-100 bg-white shadow-xl shadow-slate-200/40 transition-all hover:border-amber-400 hover:-translate-y-1 active:scale-95"
+          data-network-id="{{ n.id }}">
+
+          {% if n.logo %}
+            <img src="{{ n.logo.url }}" alt="{{ n.name }}" class="h-14 w-14 object-contain group-hover:scale-110 transition-transform">
+          {% else %}
+            <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-50 text-2xl font-black text-slate-300">
+              {{ n.name|slice:":1" }}
+            </div>
+          {% endif %}
+
+          <span class="mt-4 text-[10px] font-black uppercase tracking-widest text-slate-500 group-hover:text-amber-600">{{ n.name }}</span>
+
+          <!-- Active Indicator -->
+          <div class="active-indicator absolute -top-1 -right-1 h-6 w-6 rounded-full bg-amber-400 border-4 border-white scale-0 transition-transform shadow-lg"></div>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column: Dynamic Package Display -->
+  <div class="relative group">
+    <div class="absolute -inset-4 rounded-[3rem] bg-gradient-to-b from-slate-100 to-transparent opacity-50"></div>
+    <div class="relative overflow-hidden rounded-[2.5rem] border border-slate-200 bg-white shadow-2xl min-h-[550px] flex flex-col">
+      <!-- Header -->
+      <div class="bg-white/80 backdrop-blur-md px-8 py-6 border-b border-slate-50 flex justify-between items-center sticky top-0 z-10">
+        <div>
+          <h2 id="package-title" class="font-black text-slate-900 uppercase text-xs tracking-[0.2em]">Live Bundles</h2>
+          <p id="package-subtitle" class="text-[10px] text-slate-400 font-bold uppercase mt-1 tracking-widest">Select a network to view plans</p>
+        </div>
+        <div id="loading-spinner" class="hidden">
+          <div class="h-8 w-8 border-4 border-amber-100 border-t-amber-500 rounded-full animate-spin"></div>
+        </div>
+      </div>
+
+      <!-- Dynamic Content Area -->
+      <ul id="package-list" class="divide-y divide-slate-50 flex-1 overflow-y-auto max-h-[600px] scrollbar-hide">
+        <li class="py-32 text-center">
+          <div class="flex flex-col items-center">
+            <div class="h-20 w-20 bg-slate-50 rounded-full flex items-center justify-center mb-6 text-slate-200">
+              <i class="fa-solid fa-layer-group text-3xl"></i>
+            </div>
+            <p class="text-sm font-bold text-slate-400 uppercase tracking-widest leading-loose">Choose a network <br> to see active bundles</p>
+          </div>
+        </li>
+      </ul>
+
+      <!-- Secure Footer -->
+      <div class="p-6 bg-slate-50/50 border-t border-slate-50 backdrop-blur-sm">
+        <div class="flex items-center justify-center gap-8 text-[9px] font-black text-slate-400 uppercase tracking-[0.2em]">
+          <span class="flex items-center gap-2"><i class="fa-solid fa-lock text-green-500"></i> Encrypted</span>
+          <span class="flex items-center gap-2"><i class="fa-solid fa-bolt text-amber-500"></i> Auto-Refill</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Static Features Section -->
+<section class="py-20 border-t border-slate-100">
+  <div class="mb-16 text-center">
+      <h2 class="text-[11px] font-black uppercase tracking-[0.3em] text-amber-500 mb-4">Why KELHUB?</h2>
+      <p class="text-3xl font-black text-slate-900 tracking-tight">Engineered for Connectivity</p>
+  </div>
+
+  <div class="grid gap-8 md:grid-cols-3">
+    <!-- Feature 1 -->
+    <div class="group rounded-[2rem] bg-white p-10 border border-slate-100 shadow-sm transition-all hover:shadow-xl hover:border-amber-100">
+        <div class="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-500 group-hover:bg-amber-400 group-hover:text-white transition-all">
+            <i class="fa-solid fa-shield-heart text-2xl"></i>
+        </div>
+        <h4 class="text-lg font-black text-slate-900 mb-3 uppercase tracking-tight">Unmatched Reliability</h4>
+        <p class="text-sm font-medium leading-relaxed text-slate-500">Our systems are integrated directly with Ghanaian telco gateways to ensure 99.9% uptime for every transaction.</p>
+    </div>
+
+    <!-- Feature 2 -->
+    <div class="group rounded-[2rem] bg-white p-10 border border-slate-100 shadow-sm transition-all hover:shadow-xl hover:border-amber-100">
+        <div class="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-500 group-hover:bg-blue-500 group-hover:text-white transition-all">
+            <i class="fa-solid fa-wallet text-2xl"></i>
+        </div>
+        <h4 class="text-lg font-black text-slate-900 mb-3 uppercase tracking-tight">Flexible Payments</h4>
+        <p class="text-sm font-medium leading-relaxed text-slate-500">Checkout as a guest with <strong>Paystack</strong> or create an account to fund your wallet for even faster one-tap purchases.</p>
+    </div>
+
+    <!-- Feature 3 -->
+    <div class="group rounded-[2rem] bg-white p-10 border border-slate-100 shadow-sm transition-all hover:shadow-xl hover:border-amber-100">
+        <div class="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-green-50 text-green-500 group-hover:bg-green-500 group-hover:text-white transition-all">
+            <i class="fa-solid fa-headset text-2xl"></i>
+        </div>
+        <h4 class="text-lg font-black text-slate-900 mb-3 uppercase tracking-tight">Priority Support</h4>
+        <p class="text-sm font-medium leading-relaxed text-slate-500">Need help? Our dedicated support team is available via WhatsApp and Email to resolve any delivery issues in minutes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Trust Bar -->
+<section class="py-12 bg-slate-900 rounded-[3rem] overflow-hidden">
+  <div class="flex flex-wrap justify-center items-center gap-16 px-10 opacity-60">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/b/b3/MTN_Logo.svg" class="h-8 filter invert" alt="MTN">
+    <div class="h-10 w-px bg-slate-800"></div>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/a/a8/Telecel_Group_logo.svg" class="h-8 filter invert" alt="Telecel">
+    <div class="h-10 w-px bg-slate-800"></div>
+    <div class="flex items-center gap-3">
+        <div class="h-10 w-10 rounded bg-blue-600 flex items-center justify-center text-white font-black text-xs">AT</div>
+        <span class="text-white font-black uppercase text-xs tracking-widest">AirtelTigo</span>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function fetchPackages(networkId, networkName) {
+    const listContainer = document.getElementById('package-list');
+    const titleContainer = document.getElementById('package-title');
+    const subtitleContainer = document.getElementById('package-subtitle');
+    const spinner = document.getElementById('loading-spinner');
+    const allButtons = document.querySelectorAll('.network-btn');
+
+    // UI Updates: Selection State
+    allButtons.forEach(btn => {
+        btn.classList.remove('border-amber-400', 'bg-amber-50', 'shadow-amber-100');
+        btn.querySelector('.active-indicator').classList.add('scale-0');
+    });
+    const activeBtn = document.getElementById(`btn-${networkId}`);
+    activeBtn.classList.add('border-amber-400', 'bg-amber-50', 'shadow-amber-100');
+    activeBtn.querySelector('.active-indicator').classList.remove('scale-0');
+
+    // UI Updates: Content State
+    titleContainer.innerText = `${networkName} Data Plans`;
+    subtitleContainer.innerText = `Select a bundle to proceed`;
+    spinner.classList.remove('hidden');
+    listContainer.innerHTML = '';
+
+    const url = "{% url 'packages_by_network' network_id=0 %}".replace('0', networkId);
+
+    try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (data.packages.length === 0) {
+            listContainer.innerHTML = `
+                <li class="py-24 text-center">
+                    <p class="text-slate-400 text-xs font-black uppercase tracking-widest">No plans available for ${networkName}.</p>
+                </li>`;
+        } else {
+            data.packages.forEach(pkg => {
+                listContainer.innerHTML += `
+                <li class="group flex items-center justify-between p-8 hover:bg-slate-50 transition-all">
+                    <div class="flex items-center gap-6">
+                        <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-900 group-hover:bg-amber-400 group-hover:text-white transition-all shadow-sm">
+                           <i class="fa-solid fa-wifi text-lg"></i>
+                        </div>
+                        <div>
+                            <!-- Show capacity (1GB/5GB) prominently -->
+                            <p class="font-black text-slate-900 text-2xl tracking-tighter leading-tight">${pkg.capacity}</p>
+                            <p class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mt-1">${pkg.name}</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-end gap-3">
+                        <span class="text-2xl font-black text-slate-900 tracking-tight">GH₵${pkg.price}</span>
+                        <a href="/data/guest-buy/?package=${pkg.id}" class="inline-flex items-center justify-center rounded-xl bg-slate-900 px-6 py-2.5 text-[10px] font-black text-white transition-all hover:bg-amber-400 hover:text-slate-900 uppercase tracking-widest">
+                            Purchase
+                        </a>
+                    </div>
+                </li>`;
+            });
+        }
+    } catch (error) {
+        listContainer.innerHTML = `<li class="p-12 text-center text-red-500 font-bold uppercase text-[10px] tracking-widest">Failed to sync with network.</li>`;
+    } finally {
+        spinner.classList.add('hidden');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const firstBtn = document.querySelector('.network-btn');
+    if (firstBtn) {
+        const id = firstBtn.getAttribute('data-network-id');
+        const name = firstBtn.querySelector('span').innerText;
+        fetchPackages(id, name);
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,6 @@
+.env
+.env.*
+./my_env
+*__pychache__.py
+.idea
+.db.sqlite3
